@@ -17,7 +17,7 @@ body{background:linear-gradient(135deg,#f8fafc,#eff6ff 55%,#e0e7ff);padding:clam
 <header><h1>試算表工作區</h1></header><main><div class="cards">
 <section id="source"><fieldset id="sourceControls"><form id="loadForm"><label class="block" for="url">Google 試算表網址</label><div class="row"><input type="url" id="url" required placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"><button class="primary" id="load">開啟試算表</button></div></form>
 <details id="private"><summary>手動設定表單欄位</summary><p>輸入分頁名稱和欄位名稱。多個欄位用 Tab 或換行分隔。</p><label class="block" for="privateName">分頁名稱</label><input id="privateName"><label class="block" for="privateHeader">第一列欄位名稱</label><textarea id="privateHeader" rows="2"></textarea><button id="useHeader">使用這些欄位</button><details><summary>自動匯入多張工作表</summary><p>貼上試算表網址後，在該試算表選「擴充功能 → Apps Script」，將下方小工具貼入新的指令碼檔案，儲存並執行 <code>exportSheetSchema</code>。首次執行請完成 Google 授權。回到試算表，複製彈出視窗內的欄位清單並貼到下方。</p><button type="button" id="copyHelper">複製讀取小工具</button><details><summary>檢視小工具程式</summary><pre id="helperCode"></pre></details><label class="block" for="metadata">欄位清單（JSON）</label><textarea id="metadata" rows="3"></textarea><button type="button" id="import">匯入欄位清單</button></details></details></fieldset><div class="status" role="status" id="sourceStatus"></div></section>
-<section id="sheetView" hidden><div class="row"><h2>Google 試算表</h2><a id="openSheet" target="_blank" rel="noopener">在 Google 開啟 ↗</a></div><p class="help">第一列輸入欄位名稱，下方直接填資料。若瀏覽器要求登入，請點「在 Google 開啟」。</p><iframe id="gridView" title="Google 試算表編輯區"></iframe></section><details id="advanced"><summary>使用 GAS 表單送件</summary><section id="schema"><h2>選擇儲存欄位</h2><p class="help" id="schemaHint">讀取試算表後，即可選擇分頁與要寫入的欄位。</p><fieldset id="schemaControls" hidden><label class="block" for="tabs">工作表名稱</label><select id="tabs"></select><p class="help">勾選要儲存的欄位。學號、電話等需保留前導零的資料請選「文字」。</p><div id="fields"></div></fieldset><div class="status" role="status" id="fieldStatus"></div></section>
+<section id="sheetView" hidden><div class="row"><h2>Google 試算表</h2><a id="chooseAccount" target="_blank" rel="noopener">切換 Google 帳號 ↗</a><a id="openSheet" target="_blank" rel="noopener">在 Google 開啟 ↗</a></div><p class="help">第一列輸入欄位名稱，下方直接填資料。若表格空白或顯示「需要存取權」，請切換至擁有這份表的 Google 帳號。</p><iframe id="gridView" title="Google 試算表編輯區"></iframe></section><details id="advanced"><summary>使用 GAS 表單送件</summary><button id="discover">讀取工作表與欄位</button><div class="status" id="discoverStatus" role="status"></div><section id="schema"><h2>選擇儲存欄位</h2><p class="help" id="schemaHint">讀取試算表後，即可選擇分頁與要寫入的欄位。</p><fieldset id="schemaControls" hidden><label class="block" for="tabs">工作表名稱</label><select id="tabs"></select><p class="help">勾選要儲存的欄位。學號、電話等需保留前導零的資料請選「文字」。</p><div id="fields"></div></fieldset><div class="status" role="status" id="fieldStatus"></div></section>
 <section id="generate"><h2>取得程式</h2><div id="genHint" class="help">選好欄位後，可下載對應的 GAS 及 AI 提示詞。</div><div id="artifacts" hidden><div class="actions"><button id="downloadGas" class="primary">下載 Code.gs</button><button id="copyGas">複製 GAS</button></div><details><summary>檢視 GAS 程式碼</summary><pre id="gasCode"></pre></details><details><summary>如何部署 GAS？</summary><ol class="help"><li>從目標試算表開啟「擴充功能 → Apps Script」，將產生的程式放入 <code>Code.gs</code> 並儲存。</li><li>選「部署 → 新增部署作業 → 網頁應用程式」，執行身分選「我」，存取權選「所有人」，並完成授權。組織帳號須允許此存取設定。</li><li>複製結尾為 <code>/exec</code> 的網址到下方測試區。變更欄位設定後，請在「管理部署作業」編輯並選擇新版本。</li></ol><p class="help">本瀏覽器會自動保存連線憑證。換瀏覽器時，請重新產生並更新部署。</p></details><h3>AI 提示詞</h3><p class="help">提示詞包含工作表、欄位與連線規格，可交給 AI 製作對應的資料輸入網頁。</p><div class="actions"><button id="copyPrompt">複製提示詞</button><button id="downloadPrompt">下載提示詞 .txt</button></div><details><summary>檢視提示詞</summary><pre id="prompt"></pre></details></div><div class="status" role="status" id="genStatus"></div></section>
 <section id="connect"><h2>測試連線與寫入</h2><p id="connectHint" class="help">產生 GAS 並部署後，在此測試連線及輸入資料。</p><div id="testing" hidden><fieldset id="connectionControls"><label class="block" for="endpoint">GAS 部署網址</label><input type="url" id="endpoint" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><div class="actions"><button id="ping">測試連線</button></div></fieldset><div class="status" role="status" id="pingStatus"></div>
 <form id="entry"><fieldset id="entryControls" disabled><h3>資料登記</h3><div id="inputs"></div><div class="actions"><button id="send" class="primary">送出並核對</button></div></fieldset></form><div class="status" role="status" id="writeStatus"></div><div class="scroll" id="receipt"></div><button id="recheck" hidden>重新讀回這筆資料</button></div></section>
@@ -136,7 +136,7 @@ function sheetLink() {
 }
 function openGrid(link) {
   const url='https://docs.google.com/spreadsheets/d/'+link.id+'/edit?gid='+encodeURIComponent(link.gid||'0');
-  $('openSheet').href=url; $('gridView').src=url+'&rm=minimal'; $('sheetView').hidden=false;
+  $('chooseAccount').href='https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(url); $('openSheet').href=url; $('gridView').src=url+'&rm=minimal'; $('sheetView').hidden=false;
 }
 async function readText(url) {
   const reply = await fetch(url, {signal:AbortSignal.timeout(18000), credentials:'omit', cache:'no-store'});
@@ -183,6 +183,7 @@ function disconnect() {
   status('pingStatus'); status('writeStatus');
 }
 function resetSource() {
+  status('discoverStatus');
   $('sheetView').hidden=true; $('gridView').removeAttribute('src');
   state.loadVersion++; state.tabVersion++;
   state.id = ''; state.sheets = []; state.tab = null; state.headers = [];
@@ -275,17 +276,21 @@ async function showTabs(link,sheets) {
   status('sourceStatus','已讀取 '+sheets.length+' 張工作表。','ok');
   await selectTab();
 }
-$('loadForm').onsubmit = async event => {
+$('loadForm').onsubmit = event => {
+  event.preventDefault(); resetSource();
+  try {openGrid(sheetLink());} catch (error) {status('sourceStatus',error.message,'error');}
+};
+$('discover').onclick = async event => {
   event.preventDefault(); resetSource();
   const version=state.loadVersion;
   try {
     const link=sheetLink(); openGrid(link);
-    status('sourceStatus','正在向 Google 讀取工作表名稱…');
+    status('discoverStatus','正在讀取欄位…');
     const html=await readText('https://docs.google.com/spreadsheets/d/'+link.id+'/htmlview');
-    if (version===state.loadVersion) await showTabs(link,publicTabs(html));
+    if (version===state.loadVersion) {await showTabs(link,publicTabs(html)); status('discoverStatus');}
   } catch(error) {
     if (version!==state.loadVersion) return;
-    status('sourceStatus','如需使用 GAS 表單，請展開「手動設定表單欄位」。'+error.message);
+    status('discoverStatus','無法自動讀取欄位。請在上方「手動設定表單欄位」貼入第一列。','error');
   }
 };
 $('import').onclick = async () => {
